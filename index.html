@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Win-Go ULTIMATE v9.0 — AI Command Center</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Syne:wght@400;700;800;900&display=swap');
+:root{
+  --bg:#05050d; --s1:#0b0b16; --s2:#111120; --s3:#18182a;
+  --bdr:rgba(255,255,255,0.06); --bdr2:rgba(255,255,255,0.12);
+  --big:#00e5a0; --big2:rgba(0,229,160,0.12); --bigg:rgba(0,229,160,0.35);
+  --sml:#ff4466; --sml2:rgba(255,68,102,0.12); --smlg:rgba(255,68,102,0.35);
+  --wave:#22d3ee; --wav2:rgba(34,211,238,0.12);
+  --gold:#fbbf24; --gld2:rgba(251,191,36,0.12);
+  --purp:#a78bfa; --pur2:rgba(167,139,250,0.12);
+  --txt:#e8e8f8; --txt2:#6666aa; --txt3:#2a2a55;
+  --mono:'JetBrains Mono',monospace; --sans:'Syne',sans-serif;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);min-height:100vh;
+  background-image:
+    radial-gradient(ellipse 90% 35% at 50% 0%,rgba(0,229,160,0.05),transparent),
+    radial-gradient(ellipse 60% 30% at 80% 100%,rgba(167,139,250,0.04),transparent);
+}
+
+/* ══════════════════════════ AUTH OVERLAY ══════════════════════════ */
+#authOverlay{
+  position:fixed;inset:0;background:var(--bg);
+  background-image:radial-gradient(ellipse 90% 35% at 50% 0%,rgba(0,229,160,0.07),transparent),
+    radial-gradient(ellipse 60% 30% at 80% 100%,rgba(167,139,250,0.06),transparent);
+  display:flex;align-items:center;justify-content:center;z-index:9999;
+  padding:16px;
+}
+.auth-card{
+  width:100%;max-width:420px;background:var(--s1);
+  border:1px solid rgba(0,229,160,0.2);border-radius:20px;
+  padding:36px 32px;
+}
+.auth-logo{
+  font-size:22px;font-weight:900;
+  background:linear-gradient(120deg,#00e5a0,#22d3ee,#a78bfa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:6px;
+}
+.auth-sub{font-size:11px;font-family:var(--mono);color:var(--txt3);margin-bottom:28px;}
+.auth-label{font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--txt3);margin-bottom:6px;}
+.auth-input{
+  width:100%;background:var(--s2);border:1px solid var(--bdr2);border-radius:10px;
+  color:var(--txt);font-family:var(--mono);font-size:13px;padding:11px 14px;
+  outline:none;transition:border-color .2s;margin-bottom:14px;
+}
+.auth-input:focus{border-color:var(--wave);}
+.auth-btn{
+  width:100%;padding:13px;border-radius:10px;border:none;cursor:pointer;
+  font-family:var(--sans);font-size:13px;font-weight:800;letter-spacing:0.3px;
+  background:linear-gradient(135deg,#047857,#22d3ee);color:#fff;
+  transition:all .2s;margin-top:4px;
+}
+.auth-btn:hover{box-shadow:0 0 24px rgba(0,229,160,0.35);transform:translateY(-1px);}
+.auth-err{
+  background:rgba(255,68,102,0.12);border:1px solid rgba(255,68,102,0.3);
+  border-radius:8px;padding:10px 14px;font-size:11px;font-family:var(--mono);
+  color:var(--sml);margin-bottom:14px;display:none;
+}
+.auth-info{
+  background:var(--wav2);border:1px solid rgba(34,211,238,0.2);
+  border-radius:8px;padding:10px 14px;font-size:11px;font-family:var(--mono);
+  color:var(--wave);margin-bottom:14px;display:none;
+}
+.auth-divider{height:1px;background:var(--bdr);margin:20px 0;}
+
+/* ══════════════════════════ PENDING SCREEN ══════════════════════════ */
+#pendingOverlay{
+  position:fixed;inset:0;background:var(--bg);
+  display:none;align-items:center;justify-content:center;z-index:9999;padding:16px;
+}
+.pending-card{
+  width:100%;max-width:420px;background:var(--s1);
+  border:1px solid rgba(251,191,36,0.3);border-radius:20px;
+  padding:36px 32px;text-align:center;
+}
+.pending-icon{font-size:48px;margin-bottom:16px;}
+.pending-title{font-size:18px;font-weight:900;color:var(--gold);margin-bottom:10px;}
+.pending-msg{font-size:12px;font-family:var(--mono);color:var(--txt2);line-height:1.8;margin-bottom:24px;}
+.pending-email{font-size:13px;font-family:var(--mono);color:var(--wave);margin-bottom:20px;}
+.pending-logout{
+  padding:10px 24px;border-radius:9px;border:1px solid var(--bdr2);
+  background:var(--s2);color:var(--txt2);font-family:var(--sans);
+  font-size:12px;font-weight:700;cursor:pointer;
+}
+
+/* ══════════════════════════ BANNED SCREEN ══════════════════════════ */
+#bannedOverlay{
+  position:fixed;inset:0;background:var(--bg);
+  display:none;align-items:center;justify-content:center;z-index:9999;padding:16px;
+}
+.banned-card{
+  width:100%;max-width:420px;background:var(--s1);
+  border:1px solid rgba(255,68,102,0.3);border-radius:20px;
+  padding:36px 32px;text-align:center;
+}
+.banned-icon{font-size:48px;margin-bottom:16px;}
+.banned-title{font-size:18px;font-weight:900;color:var(--sml);margin-bottom:10px;}
+.banned-msg{font-size:12px;font-family:var(--mono);color:var(--txt2);line-height:1.8;}
+
+/* ══════════════════════════ ADMIN PANEL ══════════════════════════ */
+#adminOverlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.85);
+  display:none;align-items:flex-start;justify-content:center;
+  z-index:8888;padding:16px;overflow-y:auto;
+}
+#adminOverlay.open{display:flex;}
+.admin-panel{
+  width:100%;max-width:680px;background:var(--s1);
+  border:1px solid rgba(167,139,250,0.3);border-radius:20px;
+  padding:28px 24px;margin:auto;
+}
+.admin-title{
+  font-size:16px;font-weight:900;
+  background:linear-gradient(120deg,#a78bfa,#22d3ee);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:4px;
+}
+.admin-sub{font-size:9px;font-family:var(--mono);color:var(--txt3);margin-bottom:24px;}
+.admin-section{margin-bottom:24px;}
+.admin-sec-title{
+  font-size:8px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--purp);margin-bottom:12px;padding-bottom:8px;
+  border-bottom:1px solid rgba(167,139,250,0.15);
+}
+.user-row{
+  display:flex;align-items:center;gap:8px;padding:10px 12px;
+  background:var(--s2);border:1px solid var(--bdr);border-radius:10px;
+  margin-bottom:6px;flex-wrap:wrap;
+}
+.user-email{font-size:11px;font-family:var(--mono);color:var(--txt);flex:1;min-width:120px;}
+.user-badge{
+  font-size:8px;font-weight:800;letter-spacing:1px;padding:3px 8px;
+  border-radius:20px;flex-shrink:0;
+}
+.badge-pending{background:rgba(251,191,36,0.15);color:var(--gold);border:1px solid rgba(251,191,36,0.3);}
+.badge-approved{background:rgba(0,229,160,0.12);color:var(--big);border:1px solid rgba(0,229,160,0.3);}
+.badge-banned{background:rgba(255,68,102,0.12);color:var(--sml);border:1px solid rgba(255,68,102,0.3);}
+.user-actions{display:flex;gap:5px;flex-shrink:0;}
+.ua-btn{
+  padding:5px 10px;border-radius:6px;border:none;cursor:pointer;
+  font-family:var(--mono);font-size:9px;font-weight:700;transition:all .15s;
+}
+.ua-approve{background:rgba(0,229,160,0.15);color:var(--big);border:1px solid rgba(0,229,160,0.3);}
+.ua-approve:hover{background:rgba(0,229,160,0.25);}
+.ua-remove{background:rgba(255,68,102,0.1);color:var(--sml);border:1px solid rgba(255,68,102,0.25);}
+.ua-remove:hover{background:rgba(255,68,102,0.2);}
+.ua-ban{background:rgba(255,68,102,0.15);color:#ff6688;border:1px solid rgba(255,68,102,0.35);}
+.ua-ban:hover{background:rgba(255,68,102,0.28);}
+.ua-unban{background:rgba(251,191,36,0.12);color:var(--gold);border:1px solid rgba(251,191,36,0.25);}
+.ua-unban:hover{background:rgba(251,191,36,0.22);}
+.admin-close{
+  width:100%;padding:12px;border-radius:10px;border:1px solid var(--bdr2);
+  background:var(--s2);color:var(--txt2);font-family:var(--sans);
+  font-size:12px;font-weight:700;cursor:pointer;margin-top:8px;
+}
+.admin-close:hover{border-color:var(--purp);color:var(--purp);}
+.admin-empty{
+  font-size:11px;font-family:var(--mono);color:var(--txt3);
+  padding:16px;text-align:center;
+}
+.admin-notif{
+  background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.2);
+  border-radius:8px;padding:10px 14px;font-size:10px;font-family:var(--mono);
+  color:var(--big);margin-bottom:14px;display:none;
+}
+
+/* ══════════════════════════ TOP BAR ADMIN BTN ══════════════════════════ */
+.admin-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,0.3);
+  border-radius:20px;padding:4px 12px;font-size:9px;font-family:var(--mono);
+  color:var(--purp);cursor:pointer;transition:all .2s;
+}
+.admin-pill:hover{background:rgba(167,139,250,0.22);}
+.admin-notif-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--sml);
+  animation:blink 1.2s infinite;display:none;
+}
+
+/* ══════════════════════════ USER INFO BAR ══════════════════════════ */
+.user-info-bar{
+  display:flex;align-items:center;gap:8px;
+  font-size:9px;font-family:var(--mono);color:var(--txt2);
+}
+.logout-btn{
+  padding:3px 10px;border-radius:6px;border:1px solid var(--bdr2);
+  background:var(--s2);color:var(--txt3);font-family:var(--mono);
+  font-size:8px;cursor:pointer;transition:all .2s;
+}
+.logout-btn:hover{border-color:var(--sml);color:var(--sml);}
+
+/* ── Layout ── */
+.shell{max-width:980px;margin:0 auto;padding:16px 12px 100px;}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding:10px 16px;
+  background:var(--s1);border:1px solid var(--bdr);border-radius:var(--r);flex-wrap:wrap;gap:8px;}
+.logo{font-size:15px;font-weight:900;letter-spacing:-0.5px;
+  background:linear-gradient(120deg,#00e5a0,#22d3ee,#a78bfa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--big);animation:blink 2s infinite;display:inline-block;margin-right:5px;}
+.status-txt{font-size:9px;font-family:var(--mono);color:var(--txt2);}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.card{background:var(--s1);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;}
+.card.full{grid-column:1/-1;}
+.clabel{font-size:8px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--txt3);margin-bottom:12px;}
+
+/* ── Numpad ── */
+.numpad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+.np-btn{padding:14px 0;border-radius:10px;border:1px solid var(--bdr2);cursor:pointer;
+  font-size:18px;font-weight:800;font-family:var(--mono);transition:all .12s;background:var(--s2);}
+.np-btn.big{color:var(--big);background:var(--big2);border-color:rgba(0,229,160,0.3);}
+.np-btn.sml{color:var(--sml);background:var(--sml2);border-color:rgba(255,68,102,0.3);}
+.np-btn:active{transform:scale(0.93);}
+.np-btn:hover{filter:brightness(1.2);}
+
+/* ── Prediction ── */
+.pred-hero{border-radius:16px;padding:18px 16px;text-align:center;border:1px solid var(--bdr);margin-bottom:10px;transition:all .4s;position:relative;overflow:hidden;}
+.pred-hero.big{border-color:var(--big);background:var(--big2);box-shadow:0 0 40px rgba(0,229,160,0.15);}
+.pred-hero.sml{border-color:var(--sml);background:var(--sml2);box-shadow:0 0 40px rgba(255,68,102,0.15);}
+.pred-hero.skip{border-color:var(--gold);background:var(--gld2);}
+.pred-label{font-size:44px;font-weight:900;font-family:var(--mono);letter-spacing:2px;}
+.pred-conf{font-size:11px;font-family:var(--mono);color:var(--txt2);margin-top:6px;}
+.tier-badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:9px;font-weight:800;letter-spacing:1.5px;margin-top:8px;}
+.tier-HIGH{background:rgba(0,229,160,0.2);color:var(--big);border:1px solid var(--big);}
+.tier-MEDIUM{background:rgba(251,191,36,0.2);color:var(--gold);border:1px solid var(--gold);}
+.tier-LOW{background:rgba(255,68,102,0.15);color:var(--sml);border:1px solid var(--sml);}
+.tier-SKIP{background:var(--gld2);color:var(--gold);border:1px solid var(--gold);}
+
+/* ── Score bars ── */
+.score-bar-wrap{display:flex;height:24px;border-radius:6px;overflow:hidden;margin:8px 0;}
+.score-bar-big{background:var(--big);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#000;font-family:var(--mono);transition:flex .5s ease;}
+.score-bar-sml{background:var(--sml);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#fff;font-family:var(--mono);transition:flex .5s ease;}
+
+/* ── Layers grid ── */
+.layers-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px;}
+.layer-tile{background:var(--s2);border:1px solid var(--bdr);border-radius:10px;padding:9px 7px;text-align:center;transition:all .25s;}
+.layer-tile.v-big{border-color:rgba(0,229,160,0.5);background:rgba(0,229,160,0.07);}
+.layer-tile.v-sml{border-color:rgba(255,68,102,0.5);background:rgba(255,68,102,0.07);}
+.layer-tile.v-none{opacity:0.38;}
+.lt-id{font-size:7px;font-family:var(--mono);color:var(--txt3);letter-spacing:1px;}
+.lt-name{font-size:7.5px;font-weight:700;color:var(--txt2);line-height:1.3;margin:3px 0;}
+.lt-vote{font-size:15px;font-weight:800;font-family:var(--mono);}
+.lt-acc{font-size:7px;font-family:var(--mono);color:var(--txt3);margin-top:3px;}
+
+/* ── AI Panel ── */
+.ai-panel{background:var(--s1);border:1px solid rgba(34,211,238,0.2);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;}
+.ai-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.ai-orb{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--wave),var(--purp));display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;animation:aiPulse 3s ease-in-out infinite;}
+@keyframes aiPulse{0%,100%{box-shadow:0 0 0 0 rgba(34,211,238,0.4)}50%{box-shadow:0 0 0 8px rgba(34,211,238,0)}}
+.ai-title{font-size:11px;font-weight:800;color:var(--wave);}
+.ai-sub{font-size:8px;font-family:var(--mono);color:var(--txt3);}
+.ai-body{font-size:11px;line-height:1.75;color:#aaaacc;font-family:var(--mono);white-space:pre-wrap;min-height:60px;}
+.ai-loading-dots{display:flex;gap:5px;align-items:center;padding:10px 0;}
+.ai-dot{width:7px;height:7px;border-radius:50%;background:var(--wave);animation:dotBounce .8s ease-in-out infinite;}
+.ai-dot:nth-child(2){animation-delay:.15s;} .ai-dot:nth-child(3){animation-delay:.3s;}
+@keyframes dotBounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+
+/* ── Chat ── */
+.chat-wrap{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0;}
+.chat-msg{padding:8px 12px;border-radius:10px;font-size:11px;font-family:var(--mono);line-height:1.6;max-width:90%;}
+.chat-msg.user{background:var(--pur2);border:1px solid rgba(167,139,250,0.25);color:var(--purp);align-self:flex-end;}
+.chat-msg.ai{background:var(--s2);border:1px solid var(--bdr2);color:var(--txt2);align-self:flex-start;}
+.chat-msg.ai strong{color:var(--wave);}
+.chat-input-row{display:flex;gap:6px;margin-top:8px;}
+.chat-input{flex:1;background:var(--s2);border:1px solid var(--bdr2);border-radius:8px;color:var(--txt);
+  font-family:var(--mono);font-size:12px;padding:9px 12px;outline:none;transition:border-color .2s;}
+.chat-input:focus{border-color:var(--wave);}
+.btn{padding:10px 16px;border-radius:9px;border:none;cursor:pointer;font-family:var(--sans);font-size:12px;font-weight:800;transition:all .15s;letter-spacing:0.3px;}
+.btn-wave{background:linear-gradient(135deg,#0891b2,#6d28d9);color:#fff;}
+.btn-wave:hover{box-shadow:0 0 20px rgba(8,145,178,0.5);}
+.btn-big{background:linear-gradient(135deg,#047857,#059669);color:#fff;}
+.btn-sml{background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff;}
+.btn-ghost{background:var(--s2);border:1px solid var(--bdr2);color:var(--txt2);}
+.btn-gold{background:linear-gradient(135deg,#92400e,#d97706);color:#fff;}
+.btn-full{width:100%;}
+.btn-sm{padding:6px 12px;font-size:10px;border-radius:7px;}
+.btn-row{display:flex;gap:6px;margin-top:8px;}
+
+/* ── Bet Engine ── */
+.bet-mode-row{display:flex;gap:6px;margin-bottom:10px;}
+.bet-mode-btn{flex:1;padding:8px 0;border-radius:8px;border:1px solid var(--bdr2);background:var(--s2);
+  color:var(--txt2);font-size:10px;font-weight:800;cursor:pointer;transition:all .2s;letter-spacing:0.5px;}
+.bet-mode-btn.active{border-color:var(--gold);color:var(--gold);background:var(--gld2);}
+.bet-result{background:var(--s2);border:1px solid var(--bdr);border-radius:10px;padding:12px;
+  font-family:var(--mono);font-size:11px;line-height:1.8;color:var(--txt2);}
+.bet-result .high{color:var(--big);font-weight:700;}
+.bet-result .warn{color:var(--sml);font-weight:700;}
+.bet-result .gold{color:var(--gold);font-weight:700;}
+
+/* ── P&L ── */
+.pnl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+.pnl-box{background:var(--s2);border:1px solid var(--bdr);border-radius:10px;padding:10px 12px;text-align:center;}
+.pnl-val{font-size:20px;font-weight:900;font-family:var(--mono);}
+.pnl-lbl{font-size:8px;color:var(--txt3);margin-top:3px;letter-spacing:1px;}
+.pnl-pos{color:var(--big);}
+.pnl-neg{color:var(--sml);}
+.pnl-neu{color:var(--gold);}
+
+/* ── History ── */
+.hist-row{display:flex;gap:5px;align-items:center;padding:5px 10px;border-bottom:1px solid var(--bdr);font-family:var(--mono);font-size:10px;}
+.hist-num{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;}
+.hist-num.big{background:var(--big2);color:var(--big);border:1px solid rgba(0,229,160,0.3);}
+.hist-num.sml{background:var(--sml2);color:var(--sml);border:1px solid rgba(255,68,102,0.3);}
+.hist-pred{font-size:9px;padding:2px 6px;border-radius:4px;}
+.hist-pred.correct{background:rgba(0,229,160,0.15);color:var(--big);}
+.hist-pred.wrong{background:rgba(255,68,102,0.15);color:var(--sml);}
+.hist-pred.none{color:var(--txt3);}
+
+/* ── Signal Intel ── */
+.sig-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bdr);}
+.sig-lbl{font-size:9px;font-family:var(--mono);color:var(--txt2);}
+.sig-val{font-size:11px;font-weight:700;font-family:var(--mono);}
+
+/* ── Tabs ── */
+.tab-nav{display:flex;gap:4px;margin-bottom:14px;background:var(--s1);border:1px solid var(--bdr);border-radius:10px;padding:4px;}
+.tab-btn{flex:1;padding:8px 4px;border:none;border-radius:7px;cursor:pointer;font-size:10px;font-weight:800;
+  background:transparent;color:var(--txt3);transition:all .2s;letter-spacing:0.3px;}
+.tab-btn.active{background:linear-gradient(135deg,#0891b2,#6d28d9);color:#fff;}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+/* ── Input ── */
+input[type=number],input[type=text]{background:var(--s2);border:1px solid var(--bdr2);border-radius:8px;
+  color:var(--txt);font-family:var(--mono);font-size:12px;padding:8px 12px;outline:none;width:100%;
+  transition:border-color .2s;margin-bottom:8px;}
+input:focus{border-color:var(--wave);}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+  background:#1a1a2e;border:1px solid var(--bdr2);border-radius:10px;padding:10px 20px;
+  font-size:11px;font-family:var(--mono);color:var(--txt);z-index:999;opacity:0;
+  transition:opacity .3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;}
+
+/* ── Auto-AI badge ── */
+.auto-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(34,211,238,0.1);
+  border:1px solid rgba(34,211,238,0.25);border-radius:20px;padding:3px 10px;font-size:8px;
+  font-family:var(--mono);color:var(--wave);}
+.auto-dot{width:5px;height:5px;border-radius:50%;background:var(--big);animation:blink 1.5s infinite;}
+
+/* ── Accuracy bar ── */
+.acc-bar{height:4px;background:var(--s3);border-radius:2px;overflow:hidden;margin-top:4px;}
+.acc-fill{height:100%;border-radius:2px;transition:width .5s ease;}
+
+/* ── Streak vis ── */
+.streak-row{display:flex;gap:3px;flex-wrap:wrap;margin:6px 0;}
+.s-dot{width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;font-family:var(--mono);}
+.s-dot.b{background:var(--big);color:#000;}
+.s-dot.s{background:var(--sml);color:#fff;}
+
+/* ── Responsive ── */
+@media(max-width:600px){
+  .grid2{grid-template-columns:1fr;}
+  .layers-grid{grid-template-columns:repeat(5,1fr);}
+  .pnl-grid{grid-template-columns:repeat(3,1fr);}
+  .auth-card,.pending-card,.banned-card,.admin-panel{padding:28px 20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════ AUTH OVERLAY ══════════════════════════ -->
+<div id="authOverlay">
+  <div class="auth-card">
+    <div class="auth-logo">⚡ WIN-GO ULTIMATE v9.0</div>
+    <div class="auth-sub">SECURE ACCESS — AI COMMAND CENTER</div>
+    <div id="authErr" class="auth-err"></div>
+    <div id="authInfo" class="auth-info"></div>
+    <div class="auth-label">Email Address</div>
+    <input class="auth-input" type="text" id="loginEmail" placeholder="Enter your email address" autocomplete="email">
+    <button class="auth-btn" onclick="handleLogin()">Access System →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════ PENDING OVERLAY ══════════════════════════ -->
+<div id="pendingOverlay">
+  <div class="pending-card">
+    <div class="pending-icon">⏳</div>
+    <div class="pending-title">Access Pending Approval</div>
+    <div class="pending-email" id="pendingEmail"></div>
+    <div class="pending-msg">
+      Your access request has been submitted.<br>
+      The admin will review and approve your account.<br>
+      Please check back later or contact the admin.
+    </div>
+    <button class="pending-logout" onclick="doLogout()">← Try Another Account</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════ BANNED OVERLAY ══════════════════════════ -->
+<div id="bannedOverlay">
+  <div class="banned-card">
+    <div class="banned-icon">🚫</div>
+    <div class="banned-title">Access Permanently Revoked</div>
+    <div class="banned-msg">
+      This email address has been permanently banned from accessing Win-Go Ultimate.<br><br>
+      <span style="color:var(--txt3);font-size:10px;">Contact the administrator if you believe this is an error.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ ADMIN PANEL ══════════════════════════ -->
+<div id="adminOverlay">
+  <div class="admin-panel">
+    <div class="admin-title">🛡 ADMIN CONTROL PANEL</div>
+    <div class="admin-sub">Logged in as chethan01996@gmail.com · Full access</div>
+    <div id="adminNotif" class="admin-notif"></div>
+
+    <!-- Pending approvals -->
+    <div class="admin-section">
+      <div class="admin-sec-title">⏳ Pending Approval</div>
+      <div id="adminPendingList"><div class="admin-empty">No pending users.</div></div>
+    </div>
+
+    <!-- Approved users -->
+    <div class="admin-section">
+      <div class="admin-sec-title">✅ Approved Users</div>
+      <div id="adminApprovedList"><div class="admin-empty">No approved users yet.</div></div>
+    </div>
+
+    <!-- Banned users -->
+    <div class="admin-section">
+      <div class="admin-sec-title">🚫 Permanently Banned</div>
+      <div id="adminBannedList"><div class="admin-empty">No banned users.</div></div>
+    </div>
+
+    <button class="admin-close" onclick="closeAdmin()">✕ Close Admin Panel</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════ MAIN APP ══════════════════════════ -->
+<div class="shell" id="appShell" style="display:none;">
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="logo">⚡ WIN-GO ULTIMATE v9.0</div>
+  <div>
+    <span class="status-dot"></span>
+    <span class="status-txt" id="roundCount">0 rounds loaded</span>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <div id="adminPillWrap" style="display:none;">
+      <div class="admin-pill" onclick="openAdmin()">
+        🛡 ADMIN
+        <span class="admin-notif-dot" id="adminNotifDot"></span>
+      </div>
+    </div>
+    <div class="auto-badge"><span class="auto-dot"></span>AUTO-AI ON</div>
+  </div>
+</div>
+
+<!-- USER INFO BAR -->
+<div style="margin-bottom:14px;padding:6px 12px;background:var(--s1);border:1px solid var(--bdr);border-radius:10px;display:flex;align-items:center;justify-content:space-between;">
+  <div class="user-info-bar">
+    <span style="color:var(--big);">●</span>
+    <span id="topbarEmail" style="color:var(--wave);"></span>
+  </div>
+  <button class="logout-btn" onclick="doLogout()">Logout</button>
+</div>
+
+<!-- TAB NAV -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('predict',this)">🎯 PREDICT</button>
+  <button class="tab-btn" onclick="switchTab('ai',this)">🤖 AI CHAT</button>
+  <button class="tab-btn" onclick="switchTab('bet',this)">💰 BET ENGINE</button>
+  <button class="tab-btn" onclick="switchTab('intel',this)">📡 INTEL</button>
+  <button class="tab-btn" onclick="switchTab('history',this)">📋 LOG</button>
+</div>
+
+<!-- ══════════════════════════════ PREDICT TAB ══════════════════════════════ -->
+<div class="tab-pane active" id="tab-predict">
+
+  <!-- Entry -->
+  <div class="card">
+    <div class="clabel">Enter Result (0 = Small-Violet · 5 = Big-Violet)</div>
+    <div class="numpad" id="numpad">
+      <button class="np-btn sml" onclick="addRound(0)">0</button>
+      <button class="np-btn sml" onclick="addRound(1)">1</button>
+      <button class="np-btn sml" onclick="addRound(2)">2</button>
+      <button class="np-btn sml" onclick="addRound(3)">3</button>
+      <button class="np-btn sml" onclick="addRound(4)">4</button>
+      <button class="np-btn big" onclick="addRound(5)">5</button>
+      <button class="np-btn big" onclick="addRound(6)">6</button>
+      <button class="np-btn big" onclick="addRound(7)">7</button>
+      <button class="np-btn big" onclick="addRound(8)">8</button>
+      <button class="np-btn big" onclick="addRound(9)">9</button>
+    </div>
+    <div class="btn-row" style="margin-top:10px;">
+      <button class="btn btn-ghost btn-sm" onclick="undoLast()">↩ Undo</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()">🗑 Clear</button>
+      <button class="btn btn-wave btn-sm" style="flex:1;" onclick="manualAI()">🤖 Ask Claude AI Now</button>
+    </div>
+  </div>
+
+  <!-- Prediction Hero -->
+  <div class="pred-hero skip" id="predHero">
+    <div style="font-size:10px;font-family:var(--mono);color:var(--txt2);margin-bottom:8px;">NEXT ROUND PREDICTION</div>
+    <div class="pred-label" id="predLabel" style="color:var(--txt3);">WAITING</div>
+    <div class="pred-conf" id="predConf">Enter results to begin analysis</div>
+    <div id="predTier"></div>
+  </div>
+
+  <!-- Score Bar -->
+  <div id="scoreBarWrap" style="display:none;margin-bottom:10px;">
+    <div style="display:flex;justify-content:space-between;font-size:9px;font-family:var(--mono);color:var(--txt2);margin-bottom:4px;">
+      <span>BIG <span id="bigScoreLabel" style="color:var(--big);"></span></span>
+      <span>SMALL <span id="smlScoreLabel" style="color:var(--sml);"></span></span>
+    </div>
+    <div class="score-bar-wrap">
+      <div class="score-bar-big" id="scoreBarBig" style="flex:1;">—</div>
+      <div class="score-bar-sml" id="scoreBarSml" style="flex:1;">—</div>
+    </div>
+    <div style="font-size:8px;font-family:var(--mono);color:var(--txt3);margin-top:4px;" id="consensusLine"></div>
+  </div>
+
+  <!-- Layer Cards -->
+  <div class="clabel" style="margin-bottom:8px;">10-LAYER ENGINE</div>
+  <div class="layers-grid" id="layerGrid"></div>
+
+  <!-- Auto-AI result -->
+  <div class="ai-panel" id="autoAIPanel" style="display:none;">
+    <div class="ai-header">
+      <div class="ai-orb">🤖</div>
+      <div>
+        <div class="ai-title">Claude AI — Auto-Analysis</div>
+        <div class="ai-sub" id="aiRoundLabel">After round 0</div>
+      </div>
+      <span class="auto-badge" style="margin-left:auto;"><span class="auto-dot"></span>AUTO</span>
+    </div>
+    <div class="ai-body" id="autoAIBody">Waiting for data...</div>
+  </div>
+
+  <!-- Streak -->
+  <div class="card" id="streakCard" style="display:none;">
+    <div class="clabel">Current Streak</div>
+    <div class="streak-row" id="streakDots"></div>
+    <div style="font-size:10px;font-family:var(--mono);color:var(--txt2);margin-top:6px;" id="streakInfo"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ AI CHAT TAB ══════════════════════════════ -->
+<div class="tab-pane" id="tab-ai">
+  <div class="card">
+    <div class="clabel">AI Conversation — Full Context Memory</div>
+    <div class="chat-wrap" id="chatWrap">
+      <div class="chat-msg ai">👋 Hi! I'm your Win-Go AI analyst. Add at least 5 results, then ask me anything — pattern analysis, next prediction, streak advice, bet sizing, or anything else about your session.</div>
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chatInput" placeholder="Ask me anything... (e.g. 'Should I bet next round?')" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn btn-wave" onclick="sendChat()">Send</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost btn-sm" onclick="quickAsk('What is your prediction for the next round and why?')">🎯 Predict Next</button>
+      <button class="btn btn-ghost btn-sm" onclick="quickAsk('Analyze the current streak and tell me when to expect a reversal.')">🔄 Streak Analysis</button>
+      <button class="btn btn-ghost btn-sm" onclick="quickAsk('Is my session on a hot or cold run? Should I increase or decrease bet size?')">💰 Bet Advice</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ BET ENGINE TAB ══════════════════════════════ -->
+<div class="tab-pane" id="tab-bet">
+  <div class="card">
+    <div class="clabel">Bankroll Settings</div>
+    <input type="number" id="bankroll" placeholder="Your bankroll (e.g. 1000)" oninput="calcBet()">
+    <input type="number" id="baseStake" placeholder="Base stake per round (e.g. 10)" oninput="calcBet()">
+    <div class="clabel" style="margin-top:4px;">Betting Strategy</div>
+    <div class="bet-mode-row">
+      <button class="bet-mode-btn active" id="bm-flat" onclick="setBetMode('flat')">FLAT</button>
+      <button class="bet-mode-btn" id="bm-kelly" onclick="setBetMode('kelly')">KELLY</button>
+      <button class="bet-mode-btn" id="bm-mart" onclick="setBetMode('mart')">MARTINGALE</button>
+      <button class="bet-mode-btn" id="bm-anti" onclick="setBetMode('anti')">ANTI-MART</button>
+    </div>
+    <div class="bet-result" id="betResult">
+      Enter bankroll and base stake above to get sizing advice.
+    </div>
+  </div>
+
+  <!-- P&L -->
+  <div class="card">
+    <div class="clabel">Session P&L Tracker</div>
+    <div class="pnl-grid">
+      <div class="pnl-box"><div class="pnl-val pnl-pos" id="pnlWins">0</div><div class="pnl-lbl">WINS</div></div>
+      <div class="pnl-box"><div class="pnl-val pnl-neg" id="pnlLosses">0</div><div class="pnl-lbl">LOSSES</div></div>
+      <div class="pnl-box"><div class="pnl-val pnl-neu" id="pnlSkips">0</div><div class="pnl-lbl">SKIPS</div></div>
+    </div>
+    <div class="pnl-grid">
+      <div class="pnl-box"><div class="pnl-val" id="pnlAcc" style="color:var(--wave);">—</div><div class="pnl-lbl">ACCURACY</div></div>
+      <div class="pnl-box"><div class="pnl-val" id="pnlPnl">₹0</div><div class="pnl-lbl">NET P&L</div></div>
+      <div class="pnl-box"><div class="pnl-val" id="pnlRoi">—</div><div class="pnl-lbl">ROI</div></div>
+    </div>
+    <div style="font-size:9px;font-family:var(--mono);color:var(--txt3);margin-top:8px;">
+      * P&L simulated based on base stake × layer confidence. Skip = no bet.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ INTEL TAB ══════════════════════════════ -->
+<div class="tab-pane" id="tab-intel">
+  <div class="card">
+    <div class="clabel">Signal Intelligence</div>
+    <div id="sigIntel">
+      <div style="color:var(--txt3);font-size:11px;font-family:var(--mono);">Need 10+ rounds for signal analysis.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="clabel">Layer Accuracy (Last 20 Predictions)</div>
+    <div id="layerAccPanel">
+      <div style="color:var(--txt3);font-size:11px;font-family:var(--mono);">Need 5+ rounds with predictions.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="clabel">Distribution Analysis</div>
+    <div id="distPanel">
+      <div style="color:var(--txt3);font-size:11px;font-family:var(--mono);">Need 5+ rounds.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ HISTORY TAB ══════════════════════════════ -->
+<div class="tab-pane" id="tab-history">
+  <div class="card">
+    <div class="clabel">Round History</div>
+    <div style="max-height:500px;overflow-y:auto;border:1px solid var(--bdr);border-radius:10px;" id="historyList">
+      <div style="padding:16px;text-align:center;color:var(--txt3);font-family:var(--mono);font-size:11px;">No rounds yet.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /shell -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+//  AUTH & ADMIN SYSTEM (using window.storage persistent KV)
+// ══════════════════════════════════════════════════════════════════════════════
+const ADMIN_EMAIL = 'chethan01996@gmail.com';
+let currentUser = null;
+let isAdmin = false;
+
+// Storage helpers
+async function dbGet(key, shared=true){
+  try{ const r = await window.storage.get(key, shared); return r ? JSON.parse(r.value) : null; }
+  catch(e){ return null; }
+}
+async function dbSet(key, val, shared=true){
+  try{ await window.storage.set(key, JSON.stringify(val), shared); return true; }
+  catch(e){ return false; }
+}
+async function dbDel(key, shared=true){
+  try{ await window.storage.delete(key, shared); return true; }
+  catch(e){ return false; }
+}
+async function dbList(prefix, shared=true){
+  try{ const r = await window.storage.list(prefix, shared); return r ? r.keys : []; }
+  catch(e){ return []; }
+}
+
+// Normalize email
+function normEmail(e){ return e.trim().toLowerCase(); }
+
+async function handleLogin(){
+  const raw = document.getElementById('loginEmail').value;
+  const email = normEmail(raw);
+  if(!email || !email.includes('@')){
+    showAuthErr('Please enter a valid email address.');
+    return;
+  }
+
+  // Admin shortcut
+  if(email === normEmail(ADMIN_EMAIL)){
+    currentUser = email;
+    isAdmin = true;
+    enterApp();
+    return;
+  }
+
+  // Check banned
+  const banned = await dbGet('banned:' + email);
+  if(banned){
+    document.getElementById('authOverlay').style.display = 'none';
+    document.getElementById('bannedOverlay').style.display = 'flex';
+    return;
+  }
+
+  // Check approved
+  const approved = await dbGet('approved:' + email);
+  if(approved){
+    currentUser = email;
+    isAdmin = false;
+    enterApp();
+    return;
+  }
+
+  // Check if already pending
+  const pending = await dbGet('pending:' + email);
+  if(!pending){
+    // First time — register as pending
+    await dbSet('pending:' + email, { email, ts: Date.now() });
+  }
+
+  // Show pending screen
+  document.getElementById('authOverlay').style.display = 'none';
+  document.getElementById('pendingEmail').textContent = email;
+  document.getElementById('pendingOverlay').style.display = 'flex';
+}
+
+function showAuthErr(msg){
+  const el = document.getElementById('authErr');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(()=>{ el.style.display='none'; }, 4000);
+}
+
+function enterApp(){
+  document.getElementById('authOverlay').style.display = 'none';
+  document.getElementById('pendingOverlay').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+  document.getElementById('topbarEmail').textContent = currentUser;
+  if(isAdmin){
+    document.getElementById('adminPillWrap').style.display = 'block';
+    pollPendingBadge();
+    setInterval(pollPendingBadge, 15000);
+  }
+}
+
+function doLogout(){
+  currentUser = null; isAdmin = false;
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('pendingOverlay').style.display = 'none';
+  document.getElementById('bannedOverlay').style.display = 'none';
+  document.getElementById('authOverlay').style.display = 'flex';
+  document.getElementById('loginEmail').value = '';
+  document.getElementById('authErr').style.display = 'none';
+  document.getElementById('authInfo').style.display = 'none';
+}
+
+// ── Admin panel ──
+async function pollPendingBadge(){
+  const keys = await dbList('pending:');
+  const dot = document.getElementById('adminNotifDot');
+  dot.style.display = keys.length > 0 ? 'inline-block' : 'none';
+}
+
+async function openAdmin(){
+  document.getElementById('adminOverlay').classList.add('open');
+  await refreshAdminPanel();
+}
+
+function closeAdmin(){
+  document.getElementById('adminOverlay').classList.remove('open');
+}
+
+async function refreshAdminPanel(){
+  const [pendingKeys, approvedKeys, bannedKeys] = await Promise.all([
+    dbList('pending:'),
+    dbList('approved:'),
+    dbList('banned:'),
+  ]);
+
+  // Pending
+  const pEl = document.getElementById('adminPendingList');
+  if(pendingKeys.length === 0){
+    pEl.innerHTML = '<div class="admin-empty">No pending users.</div>';
+  } else {
+    const rows = await Promise.all(pendingKeys.map(async k=>{
+      const d = await dbGet(k);
+      const email = d ? d.email : k.replace('pending:','');
+      return `<div class="user-row">
+        <div class="user-email">${email}</div>
+        <span class="user-badge badge-pending">PENDING</span>
+        <div class="user-actions">
+          <button class="ua-btn ua-approve" onclick="approveUser('${email}')">✓ Approve</button>
+          <button class="ua-btn ua-ban" onclick="banUser('${email}')">🚫 Ban</button>
+        </div>
+      </div>`;
+    }));
+    pEl.innerHTML = rows.join('');
+  }
+
+  // Approved
+  const aEl = document.getElementById('adminApprovedList');
+  if(approvedKeys.length === 0){
+    aEl.innerHTML = '<div class="admin-empty">No approved users yet.</div>';
+  } else {
+    const rows = await Promise.all(approvedKeys.map(async k=>{
+      const d = await dbGet(k);
+      const email = d ? d.email : k.replace('approved:','');
+      return `<div class="user-row">
+        <div class="user-email">${email}</div>
+        <span class="user-badge badge-approved">APPROVED</span>
+        <div class="user-actions">
+          <button class="ua-btn ua-remove" onclick="removeUser('${email}')">✕ Remove</button>
+          <button class="ua-btn ua-ban" onclick="banUser('${email}')">🚫 Ban</button>
+        </div>
+      </div>`;
+    }));
+    aEl.innerHTML = rows.join('');
+  }
+
+  // Banned
+  const bEl = document.getElementById('adminBannedList');
+  if(bannedKeys.length === 0){
+    bEl.innerHTML = '<div class="admin-empty">No banned users.</div>';
+  } else {
+    const rows = await Promise.all(bannedKeys.map(async k=>{
+      const d = await dbGet(k);
+      const email = d ? d.email : k.replace('banned:','');
+      return `<div class="user-row">
+        <div class="user-email">${email}</div>
+        <span class="user-badge badge-banned">BANNED</span>
+        <div class="user-actions">
+          <button class="ua-btn ua-unban" onclick="unbanUser('${email}')">↩ Unban</button>
+        </div>
+      </div>`;
+    }));
+    bEl.innerHTML = rows.join('');
+  }
+
+  await pollPendingBadge();
+}
+
+async function approveUser(email){
+  await dbDel('pending:' + email);
+  await dbSet('approved:' + email, { email, ts: Date.now() });
+  showAdminNotif(`✅ ${email} approved successfully.`);
+  await refreshAdminPanel();
+}
+
+async function removeUser(email){
+  if(!confirm(`Remove access for ${email}? They will need re-approval.`)) return;
+  await dbDel('approved:' + email);
+  await dbDel('pending:' + email);
+  showAdminNotif(`✕ ${email} removed. They must re-request access.`);
+  await refreshAdminPanel();
+}
+
+async function banUser(email){
+  if(!confirm(`Permanently ban ${email}? This cannot be undone easily.`)) return;
+  await dbDel('pending:' + email);
+  await dbDel('approved:' + email);
+  await dbSet('banned:' + email, { email, ts: Date.now() });
+  showAdminNotif(`🚫 ${email} permanently banned.`);
+  await refreshAdminPanel();
+}
+
+async function unbanUser(email){
+  await dbDel('banned:' + email);
+  showAdminNotif(`↩ ${email} unbanned. They can request access again.`);
+  await refreshAdminPanel();
+}
+
+function showAdminNotif(msg){
+  const el = document.getElementById('adminNotif');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(()=>{ el.style.display = 'none'; }, 4000);
+}
+
+// Enter key on login
+document.getElementById('loginEmail').addEventListener('keydown', e => {
+  if(e.key === 'Enter') handleLogin();
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════════════════════════
+let rounds = [];
+let layerAccHistory = [];
+for(let i=0;i<10;i++) layerAccHistory.push([]);
+let predictions = {};
+let betMode = 'flat';
+let consecutiveLosses = 0;
+let consecutiveWins = 0;
+let chatHistory = [];
+let autoAITimer = null;
+let pendingAutoAI = false;
+
+// ── Layer metadata ──
+const LAYER_META = [
+  {id:'L1',name:'Exact Match'},
+  {id:'L2',name:'Size Pattern'},
+  {id:'L3',name:'Round Aware'},
+  {id:'L4',name:'Streak Break'},
+  {id:'L5',name:'Recency Wt.'},
+  {id:'L6',name:'Markov Chain'},
+  {id:'L7',name:'Chi-Square'},
+  {id:'L8',name:'Mean Revert'},
+  {id:'L9',name:'Wave Signal'},
+  {id:'L10',name:'RSI + Cross'},
+];
+
+// Build layer grid HTML once
+(function buildLayerGrid(){
+  const g = document.getElementById('layerGrid');
+  g.innerHTML = LAYER_META.map((_,i)=>`
+    <div class="layer-tile v-none" id="lt${i}">
+      <div class="lt-id">${LAYER_META[i].id}</div>
+      <div class="lt-name">${LAYER_META[i].name}</div>
+      <div class="lt-vote" id="ltv${i}" style="color:var(--txt3)">—</div>
+      <div class="lt-acc" id="lta${i}">acc —</div>
+      <div class="acc-bar"><div class="acc-fill" id="ltab${i}" style="width:0%;background:var(--txt3)"></div></div>
+    </div>`).join('');
+})();
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════════════════════════════════════
+function cls(n){ return parseInt(n)<=4?'S':'B'; }
+function clsColor(n){ return n===0?'Red-Violet':n===5?'Green-Violet':n>=5?'Green':'Red'; }
+
+function toast(msg,dur=2500){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='intel') updateIntel();
+  if(id==='history') renderHistory();
+  if(id==='bet') calcBet();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  CORE ANALYSIS LAYERS
+// ══════════════════════════════════════════════════════════════════════════════
+function layer1_exactMatch(){
+  if(rounds.length<4) return null;
+  const nums = rounds.map(r=>r.number);
+  const patLen = Math.min(4,Math.floor(rounds.length/2));
+  const recent = nums.slice(0,patLen);
+  for(let start=patLen;start<nums.length-patLen;start++){
+    let match=true;
+    for(let j=0;j<patLen;j++) if(nums[start+j]!==recent[j]){match=false;break;}
+    if(match){
+      const nextN = nums[start-1];
+      const vote = cls(nextN);
+      return {vote,confidence:0.72,detail:`Match at -${start}, next was ${nextN}`};
+    }
+  }
+  return null;
+}
+
+function layer2_sizePattern(){
+  if(rounds.length<4) return null;
+  const types = rounds.map(r=>r.type);
+  const patLen = Math.min(4,Math.floor(rounds.length/2));
+  const recent = types.slice(0,patLen);
+  for(let start=patLen;start<types.length-patLen;start++){
+    let match=true;
+    for(let j=0;j<patLen;j++) if(types[start+j]!==recent[j]){match=false;break;}
+    if(match){
+      const nextT = types[start-1];
+      const count = types.slice(start).filter((_,i)=>{
+        if(i<patLen) return false;
+        let m2=true;
+        for(let j=0;j<patLen;j++) if(types[start+i-j-1]!==recent[j]){m2=false;break;}
+        return m2;
+      }).length+1;
+      return {vote:nextT,confidence:Math.min(0.85,0.55+count*0.08),detail:`Size pat ×${count}`};
+    }
+  }
+  return null;
+}
+
+function layer3_roundAware(){
+  if(rounds.length<11) return null;
+  const grp = Math.floor(rounds.length/10);
+  const bigInGrp=[], smlInGrp=[];
+  for(let g=0;g<Math.min(grp,5);g++){
+    let b=0,s=0;
+    for(let i=g*10;i<(g+1)*10&&i<rounds.length;i++){
+      if(rounds[i].type==='B')b++; else s++;
+    }
+    bigInGrp.push(b); smlInGrp.push(s);
+  }
+  const pos = rounds.length%10;
+  const avgBigAtPos = bigInGrp.reduce((a,b)=>a+b,0)/bigInGrp.length;
+  if(avgBigAtPos>6) return {vote:'B',confidence:0.6,detail:`pos ${pos}: B-heavy cycles`};
+  if(avgBigAtPos<4) return {vote:'S',confidence:0.6,detail:`pos ${pos}: S-heavy cycles`};
+  return null;
+}
+
+function layer4_streakBreak(){
+  if(rounds.length<2) return null;
+  const t=rounds[0].type; let streak=1;
+  for(let i=1;i<rounds.length;i++){if(rounds[i].type===t)streak++;else break;}
+  const flipRates={1:0.556,2:0.445,3:0.484,4:0.419,5:0.556,6:0.60,7:0.50};
+  const fr=flipRates[Math.min(streak,7)]??0.5;
+  const flip = fr>0.5;
+  const vote = flip?(t==='B'?'S':'B'):t;
+  return {vote,confidence:Math.abs(fr-0.5)*2+0.5,detail:`${streak}x ${t} | flip ${(fr*100).toFixed(0)}%`,streak};
+}
+
+function layer5_weightedRecency(){
+  if(rounds.length<5) return null;
+  const win=Math.min(15,rounds.length);
+  let bW=0,sW=0;
+  for(let i=0;i<win;i++){
+    const w=Math.exp(-i*0.15);
+    if(rounds[i].type==='B')bW+=w; else sW+=w;
+  }
+  const tot=bW+sW;
+  const vote=bW>=sW?'B':'S';
+  const conf=Math.max(bW,sW)/tot;
+  return {vote,confidence:conf,detail:`wB:${bW.toFixed(1)} wS:${sW.toFixed(1)}`};
+}
+
+function layer6_markov(){
+  if(rounds.length<20) return null;
+  const trans={BB:0,BS:0,SB:0,SS:0};
+  for(let i=0;i<rounds.length-1;i++){
+    const key=rounds[i].type+rounds[i+1].type;
+    if(trans[key]!==undefined) trans[key]++;
+  }
+  const cur=rounds[0].type;
+  const toB=trans[cur+'B']||0, toS=trans[cur+'S']||0;
+  const tot=toB+toS;
+  if(tot<5) return null;
+  const vote=toB>=toS?'B':'S';
+  const conf=Math.max(toB,toS)/tot;
+  return {vote,confidence:conf,detail:`${cur}→B:${toB} S:${toS}`};
+}
+
+function layer7_chiSquare(){
+  if(rounds.length<30) return null;
+  const win=Math.min(50,rounds.length);
+  const sub=rounds.slice(0,win);
+  const bC=sub.filter(r=>r.type==='B').length;
+  const sC=win-bC;
+  const exp=win/2;
+  const chi=(Math.pow(bC-exp,2)+Math.pow(sC-exp,2))/exp;
+  const hasStructure=chi>3.84;
+  if(!hasStructure) return null;
+  const vote=bC<sC?'B':'S';
+  return {vote,confidence:Math.min(0.8,0.5+chi/20),detail:`χ²=${chi.toFixed(2)} → ${vote}-lean`,hasStructure};
+}
+
+function layer8_meanRevert(){
+  if(rounds.length<20) return null;
+  const win=Math.min(30,rounds.length);
+  const nums=rounds.slice(0,win).map(r=>r.number);
+  const mean=nums.reduce((a,b)=>a+b,0)/nums.length;
+  const expected=4.5;
+  const dev=mean-expected;
+  if(Math.abs(dev)<0.3) return null;
+  const vote=dev>0?'S':'B';
+  const conf=Math.min(0.8,0.5+Math.abs(dev)/5);
+  return {vote,confidence:conf,detail:`mean=${mean.toFixed(2)} dev=${dev.toFixed(2)}`};
+}
+
+function getCycleAverages(){
+  const avgs=[];
+  for(let i=0;i<Math.floor(rounds.length/10);i++){
+    const slice=rounds.slice(i*10,(i+1)*10).map(r=>r.number);
+    avgs.push({cycle:i+1,avg:slice.reduce((a,b)=>a+b,0)/slice.length});
+  }
+  return avgs;
+}
+
+function layer9_wave(){
+  const avgs=getCycleAverages();
+  if(avgs.length<3) return null;
+  const last3=avgs.slice(-3).map(a=>a.avg);
+  const trend=(last3[2]-last3[0])/2;
+  const predicted=last3[2]+trend;
+  const vote=predicted>4.5?'B':'S';
+  const amplitude=Math.abs(last3[2]-last3[0]);
+  const conf=Math.min(0.85,0.5+amplitude/6);
+  let phase='rising';
+  if(trend<-0.2) phase='falling';
+  else if(Math.abs(trend)<0.2) phase='flat';
+  return {vote,confidence:conf,detail:`wave→${predicted.toFixed(2)} (${phase})`,phase,amplitude};
+}
+
+function calcRSI(avgs,period=7){
+  if(avgs.length<period+1) return null;
+  let gains=0,losses=0;
+  for(let i=avgs.length-period;i<avgs.length;i++){
+    const d=avgs[i].avg-avgs[i-1].avg;
+    if(d>0)gains+=d; else losses+=Math.abs(d);
+  }
+  const rs=gains/Math.max(losses,0.001);
+  return 100-(100/(1+rs));
+}
+
+function layer10_rsi(){
+  const avgs=getCycleAverages();
+  if(avgs.length<8) return null;
+  const rsi=calcRSI(avgs);
+  if(rsi===null) return null;
+  let vote,conf;
+  if(rsi<30){vote='B';conf=0.75;}
+  else if(rsi>70){vote='S';conf=0.75;}
+  else if(rsi<40){vote='B';conf=0.58;}
+  else if(rsi>60){vote='S';conf=0.58;}
+  else return null;
+  return {vote,confidence:conf,detail:`RSI=${rsi.toFixed(0)}`};
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  ADAPTIVE WEIGHTS
+// ══════════════════════════════════════════════════════════════════════════════
+const BASE_W=[3.0,2.5,2.0,1.5,1.2,2.5,1.5,1.5,2.0,1.8];
+
+function getLayerAcc(idx){
+  const hist=layerAccHistory[idx].slice(-20);
+  if(hist.length<3) return null;
+  return hist.filter(h=>h.vote===h.actual).length/hist.length;
+}
+
+function getAdaptiveW(base,idx){
+  const acc=getLayerAcc(idx);
+  if(acc===null) return base;
+  return base*(0.4+acc*1.2);
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  CHAMPION CONSOLIDATOR
+// ══════════════════════════════════════════════════════════════════════════════
+function consolidate(layers){
+  const scored=[];
+  layers.forEach((l,i)=>{
+    if(!l||!l.vote) return;
+    const w=getAdaptiveW(BASE_W[i],i);
+    const eff=w*l.confidence;
+    scored.push({idx:i,vote:l.vote,eff,conf:l.confidence,w});
+  });
+  if(!scored.length) return null;
+  scored.sort((a,b)=>b.eff-a.eff);
+  const topVote=scored[0].vote;
+  const bScore=scored.filter(s=>s.vote==='B').reduce((a,s)=>a+s.eff,0);
+  const sScore=scored.filter(s=>s.vote==='S').reduce((a,s)=>a+s.eff,0);
+  const tot=bScore+sScore;
+  const rawConf=Math.max(bScore,sScore)/tot;
+  const margin=(rawConf-0.5)*200;
+  const agree=scored.filter(s=>s.vote===topVote).length;
+  const ratio=agree/scored.length;
+
+  if(ratio<0.5) return {skip:true,skipReason:`Split: ${agree}/${scored.length} agree`,bScore,sScore,margin};
+  if(margin<8) return {skip:true,skipReason:`Margin too thin (${margin.toFixed(0)}%)`,bScore,sScore,margin};
+
+  let tier;
+  if(ratio>=0.75&&margin>=40) tier='HIGH';
+  else if(ratio>=0.60&&margin>=20) tier='MEDIUM';
+  else tier='LOW';
+
+  return {skip:false,direction:topVote,tier,confidence:Math.min(99,Math.round(margin)),
+    bScore,sScore,margin,ratio,agree,total:scored.length,scored};
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  ENTROPY + SIGNAL
+// ══════════════════════════════════════════════════════════════════════════════
+function calcEntropy(){
+  const win=Math.min(rounds.length,30);
+  if(win<10) return null;
+  const sub=rounds.slice(0,win).map(r=>r.type);
+  let transitions=0;
+  for(let i=0;i<sub.length-1;i++) if(sub[i]!==sub[i+1]) transitions++;
+  return {normalised:transitions/(win-1),transitions,window:win};
+}
+
+function calcZScore(){
+  const win=Math.min(rounds.length,50);
+  if(win<20) return null;
+  const sub=rounds.slice(0,win).map(r=>r.number);
+  const mean=sub.reduce((a,b)=>a+b,0)/win;
+  const sd=Math.sqrt(sub.map(x=>Math.pow(x-mean,2)).reduce((a,b)=>a+b,0)/win);
+  const z=(mean-4.5)/(sd/Math.sqrt(win));
+  return {z,mean,sd,side:z>0?'B':'S',trigger:Math.abs(z)>1.5};
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  MAIN RUN
+// ══════════════════════════════════════════════════════════════════════════════
+function runAnalysis(){
+  const ls=[
+    layer1_exactMatch(), layer2_sizePattern(), layer3_roundAware(),
+    layer4_streakBreak(), layer5_weightedRecency(), layer6_markov(),
+    layer7_chiSquare(), layer8_meanRevert(), layer9_wave(), layer10_rsi()
+  ];
+  const result=consolidate(ls);
+  updateLayerTiles(ls);
+  updatePredHero(result);
+  updateScoreBar(result);
+  updateStreak();
+  updatePnL(result);
+  calcBet(result);
+  return {ls,result};
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  UI UPDATES
+// ══════════════════════════════════════════════════════════════════════════════
+function updateLayerTiles(ls){
+  ls.forEach((l,i)=>{
+    const tile=document.getElementById('lt'+i);
+    const vEl=document.getElementById('ltv'+i);
+    const aEl=document.getElementById('lta'+i);
+    const abEl=document.getElementById('ltab'+i);
+    tile.className='layer-tile';
+    if(!l||!l.vote){tile.classList.add('v-none');vEl.textContent='—';vEl.style.color='var(--txt3)';return;}
+    tile.classList.add(l.vote==='B'?'v-big':'v-sml');
+    vEl.textContent=l.vote==='B'?'BIG':'SML';
+    vEl.style.color=l.vote==='B'?'var(--big)':'var(--sml)';
+    const acc=getLayerAcc(i);
+    if(acc!==null){
+      aEl.textContent=`acc ${(acc*100).toFixed(0)}%`;
+      abEl.style.width=`${acc*100}%`;
+      abEl.style.background=acc>=0.55?'var(--big)':acc>=0.45?'var(--gold)':'var(--sml)';
+    } else {
+      aEl.textContent='acc —';
+      abEl.style.width='0%';
+    }
+  });
+}
+
+function updatePredHero(result){
+  const hero=document.getElementById('predHero');
+  const label=document.getElementById('predLabel');
+  const conf=document.getElementById('predConf');
+  const tier=document.getElementById('predTier');
+  hero.className='pred-hero';
+  if(!result){
+    label.textContent='WAITING'; label.style.color='var(--txt3)';
+    conf.textContent='Add more rounds'; tier.innerHTML='';
+    hero.classList.add('skip'); return;
+  }
+  if(result.skip){
+    hero.classList.add('skip');
+    label.textContent='SKIP'; label.style.color='var(--gold)';
+    conf.textContent=result.skipReason;
+    tier.innerHTML='<span class="tier-badge tier-SKIP">NO EDGE</span>';
+    return;
+  }
+  hero.classList.add(result.direction==='B'?'big':'sml');
+  label.textContent=result.direction==='B'?'BIG':'SMALL';
+  label.style.color=result.direction==='B'?'var(--big)':'var(--sml)';
+  conf.textContent=`${result.agree}/${result.total} layers agree · Score margin ${result.margin.toFixed(0)}%`;
+  tier.innerHTML=`<span class="tier-badge tier-${result.tier}">${result.tier} CONFIDENCE</span>`;
+}
+
+function updateScoreBar(result){
+  const wrap=document.getElementById('scoreBarWrap');
+  if(!result){wrap.style.display='none';return;}
+  wrap.style.display='block';
+  const tot=result.bScore+result.sScore;
+  const bPct=tot>0?result.bScore/tot:0.5;
+  const sPct=1-bPct;
+  document.getElementById('scoreBarBig').style.flex=bPct;
+  document.getElementById('scoreBarSml').style.flex=sPct;
+  document.getElementById('bigScoreLabel').textContent=result.bScore.toFixed(1);
+  document.getElementById('smlScoreLabel').textContent=result.sScore.toFixed(1);
+  document.getElementById('consensusLine').textContent=
+    result.skip?`Signals split — wait for clearer signal`
+    :`${result.agree}/${result.total} layers → ${result.direction==='B'?'BIG':'SMALL'} · ${result.tier}`;
+}
+
+function updateStreak(){
+  const card=document.getElementById('streakCard');
+  if(rounds.length<2){card.style.display='none';return;}
+  card.style.display='block';
+  const t=rounds[0].type; let len=0;
+  for(const r of rounds){if(r.type===t)len++;else break;}
+  const dots=document.getElementById('streakDots');
+  dots.innerHTML=rounds.slice(0,Math.min(len+2,20)).map(r=>
+    `<div class="s-dot ${r.type.toLowerCase()}">${r.number}</div>`).join('');
+  document.getElementById('streakInfo').textContent=
+    `Current: ${len}× ${t==='B'?'BIG':'SMALL'} · Total rounds: ${rounds.length}`;
+}
+
+function updatePnL(result){
+  const preds=rounds.filter(r=>r.prediction);
+  const wins=preds.filter(r=>r.prediction===r.type).length;
+  const losses=preds.filter(r=>r.prediction&&r.prediction!==r.type).length;
+  const skips=rounds.filter(r=>r.predSkip).length;
+  const acc=preds.length>0?(wins/preds.length*100):0;
+  const stake=parseFloat(document.getElementById('baseStake')?.value)||10;
+  const netPnl=(wins-losses)*stake;
+
+  document.getElementById('pnlWins').textContent=wins;
+  document.getElementById('pnlLosses').textContent=losses;
+  document.getElementById('pnlSkips').textContent=skips;
+  document.getElementById('pnlAcc').textContent=preds.length?`${acc.toFixed(0)}%`:'—';
+  document.getElementById('pnlPnl').textContent=(netPnl>=0?'+':'')+'₹'+netPnl.toFixed(0);
+  document.getElementById('pnlPnl').style.color=netPnl>0?'var(--big)':netPnl<0?'var(--sml)':'var(--txt)';
+  const bankroll=parseFloat(document.getElementById('bankroll')?.value)||0;
+  const roi=bankroll>0?((netPnl/bankroll)*100):null;
+  document.getElementById('pnlRoi').textContent=roi!==null?`${roi.toFixed(1)}%`:'—';
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  BET ENGINE
+// ══════════════════════════════════════════════════════════════════════════════
+function setBetMode(mode){
+  betMode=mode;
+  document.querySelectorAll('.bet-mode-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('bm-'+mode).classList.add('active');
+  calcBet();
+}
+
+function calcBet(result){
+  const bankroll=parseFloat(document.getElementById('bankroll')?.value)||0;
+  const base=parseFloat(document.getElementById('baseStake')?.value)||0;
+  const el=document.getElementById('betResult');
+  if(!bankroll||!base){el.innerHTML='Enter bankroll and base stake above.';return;}
+
+  if(!result&&rounds.length>=2){
+    const ls=[layer1_exactMatch(),layer2_sizePattern(),layer3_roundAware(),
+      layer4_streakBreak(),layer5_weightedRecency(),layer6_markov(),
+      layer7_chiSquare(),layer8_meanRevert(),layer9_wave(),layer10_rsi()];
+    result=consolidate(ls);
+  }
+
+  const preds=rounds.filter(r=>r.prediction);
+  const wins=preds.filter(r=>r.prediction===r.type).length;
+  const losses=preds.length-wins;
+  consecutiveLosses=0; consecutiveWins=0;
+  for(const r of rounds){
+    if(!r.prediction) break;
+    if(r.prediction===r.type) consecutiveWins++;
+    else { consecutiveWins=0; break; }
+  }
+  for(const r of rounds){
+    if(!r.prediction) break;
+    if(r.prediction!==r.type) consecutiveLosses++;
+    else { consecutiveLosses=0; break; }
+  }
+
+  let stake=base, notes=[];
+
+  if(result&&!result.skip){
+    const conf=result.confidence;
+    const tier=result.tier;
+
+    if(betMode==='flat'){
+      stake=base;
+      notes.push(`<span class="high">FLAT: bet ₹${stake.toFixed(0)} every prediction</span>`);
+    } else if(betMode==='kelly'){
+      const p=0.5+conf/200; const q=1-p;
+      const kelly=Math.max(0,(p-q)/1)*bankroll;
+      stake=Math.min(kelly,bankroll*0.1);
+      notes.push(`<span class="high">KELLY: ₹${stake.toFixed(0)} (${(stake/bankroll*100).toFixed(1)}% of bankroll)</span>`);
+      notes.push(`Win prob estimate: ${(p*100).toFixed(0)}%`);
+    } else if(betMode==='mart'){
+      stake=base*Math.pow(2,consecutiveLosses);
+      const maxMart=bankroll*0.25;
+      if(stake>maxMart){stake=maxMart;notes.push(`<span class="warn">⚠ Martingale capped at 25% bankroll</span>`);}
+      notes.push(`Consecutive losses: ${consecutiveLosses} → stake ×${Math.pow(2,consecutiveLosses)}`);
+      if(consecutiveLosses>=4) notes.push(`<span class="warn">⚠ DANGER: ${consecutiveLosses} losses in a row. Consider stopping.</span>`);
+    } else if(betMode==='anti'){
+      stake=consecutiveWins>0?base*Math.pow(1.5,Math.min(consecutiveWins,4)):base;
+      notes.push(`Consecutive wins: ${consecutiveWins} → stake ×${Math.pow(1.5,Math.min(consecutiveWins,4)).toFixed(2)}`);
+    }
+
+    if(tier==='LOW') {stake*=0.5; notes.push(`<span class="warn">LOW confidence → stake halved</span>`);}
+    if(tier==='HIGH') notes.push(`<span class="high">HIGH confidence → full stake</span>`);
+
+    stake=Math.min(stake,bankroll*0.3);
+    const direction=result.direction==='B'?'BIG':'SMALL';
+    el.innerHTML=`
+      <div style="font-size:15px;font-weight:900;font-family:var(--mono);color:${result.direction==='B'?'var(--big)':'var(--sml)'};margin-bottom:8px;">
+        BET ${direction} — ₹${stake.toFixed(0)}
+      </div>
+      <div style="margin-bottom:6px;color:var(--gold);font-weight:700;">Strategy: ${betMode.toUpperCase()} · ${tier} signal</div>
+      ${notes.map(n=>`<div style="margin-bottom:3px;">${n}</div>`).join('')}
+      <div style="margin-top:8px;color:var(--txt3);">Bankroll: ₹${bankroll} · Base: ₹${base} · Stake: ₹${stake.toFixed(0)} (${(stake/bankroll*100).toFixed(1)}%)</div>
+      <div style="color:var(--txt3);margin-top:4px;">P&L this session: ${wins}W ${losses}L</div>
+    `;
+  } else if(result&&result.skip){
+    el.innerHTML=`<span class="gold">⚠ SKIP THIS ROUND — ${result.skipReason}</span><br><div style="margin-top:6px;color:var(--txt3);">Bet 0. Protect bankroll. Wait for clear signal.</div>`;
+  } else {
+    el.innerHTML='<span style="color:var(--txt3);">Add more rounds to get bet advice.</span>';
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  ADD ROUND
+// ══════════════════════════════════════════════════════════════════════════════
+function addRound(n){
+  n=parseInt(n);
+  if(isNaN(n)||n<0||n>9) return;
+
+  if(rounds.length>0&&rounds[0].prediction){
+    const prev=rounds[0];
+    const ls=[layer1_exactMatch(),layer2_sizePattern(),layer3_roundAware(),
+      layer4_streakBreak(),layer5_weightedRecency(),layer6_markov(),
+      layer7_chiSquare(),layer8_meanRevert(),layer9_wave(),layer10_rsi()];
+    const actual=cls(n);
+    ls.forEach((l,i)=>{
+      if(l&&l.vote) layerAccHistory[i].push({vote:l.vote,actual});
+    });
+  }
+
+  rounds.unshift({number:n,type:cls(n),color:clsColor(n)});
+  document.getElementById('roundCount').textContent=`${rounds.length} rounds`;
+
+  const {result}=runAnalysis();
+  if(result&&!result.skip){
+    rounds[0].prediction=result.direction;
+  } else if(result&&result.skip){
+    rounds[0].predSkip=true;
+  }
+
+  const shouldAutoAI = rounds.length>=5 && (
+    rounds.length%5===0 ||
+    (result&&result.tier==='HIGH')
+  );
+  if(shouldAutoAI){
+    triggerAutoAI('auto');
+  }
+
+  toast(`Added ${n} (${cls(n)==='B'?'BIG':'SMALL'})`);
+}
+
+function undoLast(){
+  if(!rounds.length){toast('Nothing to undo.');return;}
+  rounds.shift();
+  document.getElementById('roundCount').textContent=`${rounds.length} rounds`;
+  if(rounds.length>=2) runAnalysis();
+  else {
+    document.getElementById('predHero').className='pred-hero skip';
+    document.getElementById('predLabel').textContent='WAITING';
+    document.getElementById('predConf').textContent='Add more rounds';
+    document.getElementById('predTier').innerHTML='';
+    document.getElementById('scoreBarWrap').style.display='none';
+  }
+  toast('Undone.');
+}
+
+function clearAll(){
+  if(!confirm('Clear all rounds?')) return;
+  rounds=[]; layerAccHistory.forEach((_,i)=>layerAccHistory[i]=[]);
+  chatHistory=[];
+  document.getElementById('roundCount').textContent='0 rounds';
+  document.getElementById('predHero').className='pred-hero skip';
+  document.getElementById('predLabel').textContent='WAITING';
+  document.getElementById('predConf').textContent='Enter results to begin analysis';
+  document.getElementById('predTier').innerHTML='';
+  document.getElementById('scoreBarWrap').style.display='none';
+  document.getElementById('autoAIPanel').style.display='none';
+  document.getElementById('streakCard').style.display='none';
+  document.getElementById('chatWrap').innerHTML='<div class="chat-msg ai">Session cleared. Add results to begin fresh analysis.</div>';
+  toast('Cleared.');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  AUTO-AI ENGINE
+// ══════════════════════════════════════════════════════════════════════════════
+function buildFullContext(){
+  const ls=[layer1_exactMatch(),layer2_sizePattern(),layer3_roundAware(),
+    layer4_streakBreak(),layer5_weightedRecency(),layer6_markov(),
+    layer7_chiSquare(),layer8_meanRevert(),layer9_wave(),layer10_rsi()];
+  const result=consolidate(ls);
+  const avgs=getCycleAverages();
+  const rsi=calcRSI(avgs);
+  const entropy=calcEntropy();
+  const zscore=calcZScore();
+  const l4=layer4_streakBreak();
+  const l9=layer9_wave();
+
+  const last30=rounds.slice(0,30);
+  const seq=last30.map(r=>`${r.number}(${r.type})`).join(', ');
+  const bigC=last30.filter(r=>r.type==='B').length;
+  const smlC=last30.length-bigC;
+
+  const layerSummary=ls.map((l,i)=>l?`${LAYER_META[i].id}:${l.vote}(${(l.confidence*100).toFixed(0)}%)`:'—').join(' | ');
+
+  const accSummary=layerAccHistory.map((hist,i)=>{
+    const recent=hist.slice(-20);
+    if(recent.length<3) return null;
+    const acc=recent.filter(h=>h.vote===h.actual).length/recent.length;
+    return `${LAYER_META[i].id}:${(acc*100).toFixed(0)}%`;
+  }).filter(Boolean).join(' ');
+
+  const preds=rounds.filter(r=>r.prediction);
+  const wins=preds.filter(r=>r.prediction===r.type).length;
+  const losses=preds.length-wins;
+
+  return `
+=== WIN-GO ULTIMATE v9.0 — FULL SYSTEM CONTEXT ===
+
+SEQUENCE (last ${last30.length} rounds, newest first): ${seq}
+Big: ${bigC} | Small: ${smlC} | Ratio: ${(bigC/last30.length*100).toFixed(0)}%B / ${(smlC/last30.length*100).toFixed(0)}%S
+
+CURRENT STREAK: ${l4?`${l4.streak}× ${l4&&l4.vote==='B'?'SMALL':'BIG'} (streak type)`:'—'}
+
+10-LAYER ENGINE VOTES: ${layerSummary}
+LAYER ACCURACY (last 20): ${accSummary||'insufficient data'}
+
+CHAMPION ENGINE RESULT: ${result?(result.skip?`SKIP (${result.skipReason})`:`${result.direction==='B'?'BIG':'SMALL'} · ${result.tier} · margin ${result.margin.toFixed(0)}%`):'insufficient data'}
+
+WAVE SIGNAL: ${l9?`phase=${l9.phase}, amplitude=${l9.amplitude.toFixed(2)}, predicted=${l9.detail}`:'insufficient cycles'}
+RSI: ${rsi!==null?`${rsi.toFixed(0)} (${rsi<30?'OVERSOLD→BIG':rsi>70?'OVERBOUGHT→SMALL':'NEUTRAL'})`:'insufficient cycles'}
+ENTROPY: ${entropy?`${(entropy.normalised*100).toFixed(0)}% (${entropy.normalised>0.85?'HIGH NOISE':entropy.normalised<0.55?'STRUCTURED':'MODERATE'})`:'—'}
+Z-SCORE DRIFT: ${zscore?`${zscore.z.toFixed(2)} (mean=${zscore.mean.toFixed(2)}, ${zscore.trigger?'REVERSION TRIGGER':'stable'})`:'—'}
+
+SESSION ACCURACY: ${preds.length?`${wins}W ${losses}L (${(wins/preds.length*100).toFixed(0)}%)`:'no predictions yet'}
+TOTAL ROUNDS LOGGED: ${rounds.length}
+
+=== END CONTEXT ===`;
+}
+
+async function triggerAutoAI(mode='auto'){
+  if(rounds.length<5) return;
+  const panel=document.getElementById('autoAIPanel');
+  const body=document.getElementById('autoAIBody');
+  const roundLabel=document.getElementById('aiRoundLabel');
+  panel.style.display='block';
+  roundLabel.textContent=`After round ${rounds.length} · Auto-triggered`;
+  body.innerHTML='<div class="ai-loading-dots"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span style="margin-left:6px;font-size:9px;color:var(--wave);">Claude is analyzing all 10 layers + wave data...</span></div>';
+
+  const context=buildFullContext();
+  const prompt=`${context}
+
+You are a precise Win-Go prediction engine. Based on ALL signals above:
+
+1. PATTERN: What is the most significant pattern in the current sequence?
+2. ENGINE VERDICT: Do you agree or disagree with the 10-layer engine? Why?  
+3. PREDICTION: BIG or SMALL? State confidence (Low/Medium/High) and 2-line reason.
+4. RISK FLAG: One key warning (entropy level, streak danger, conflicting signals).
+5. SKIP ADVICE: Should the player skip this round? Yes/No and why.
+
+Be extremely concise. Max 120 words. Bullet format.`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await res.json();
+    const text=data.content?.map(c=>c.text||'').join('')||'No response.';
+    body.textContent=text;
+    chatHistory.push({role:'user',content:`[AUTO after round ${rounds.length}] ${prompt}`});
+    chatHistory.push({role:'assistant',content:text});
+  } catch(e){
+    body.textContent='⚠ AI unavailable: '+e.message;
+  }
+}
+
+function manualAI(){
+  triggerAutoAI('manual');
+  document.getElementById('aiRoundLabel').textContent=`Manual request · Round ${rounds.length}`;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  AI CHAT
+// ══════════════════════════════════════════════════════════════════════════════
+function addChatMsg(role,text){
+  const wrap=document.getElementById('chatWrap');
+  const div=document.createElement('div');
+  div.className=`chat-msg ${role}`;
+  div.innerHTML=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+  wrap.appendChild(div);
+  wrap.scrollTop=wrap.scrollHeight;
+}
+
+function quickAsk(q){
+  document.getElementById('chatInput').value=q;
+  sendChat();
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    if(i===1){b.click();}
+  });
+}
+
+async function sendChat(){
+  const input=document.getElementById('chatInput');
+  const q=input.value.trim();
+  if(!q) return;
+  if(rounds.length<3){addChatMsg('ai','Please add at least 3 results first so I have data to analyze.');return;}
+  input.value='';
+  addChatMsg('user',q);
+
+  const context=buildFullContext();
+  const systemPrompt=`You are an expert Win-Go game analyst embedded in the ULTIMATE v9.0 prediction system. You have access to a 10-layer statistical engine. Always be direct, data-driven, and concise. Reference the specific layer data and signals when answering. Never give vague answers.`;
+
+  const messages=[
+    {role:'user',content:`${context}\n\nUser question: ${q}`}
+  ];
+  if(chatHistory.length>0){
+    const recentHistory=chatHistory.slice(-6);
+    messages.unshift(...recentHistory);
+    messages[recentHistory.length].content=`${context}\n\nUser question: ${q}`;
+  }
+
+  const loadDiv=document.createElement('div');
+  loadDiv.className='chat-msg ai';
+  loadDiv.innerHTML='<div class="ai-loading-dots"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>';
+  document.getElementById('chatWrap').appendChild(loadDiv);
+  document.getElementById('chatWrap').scrollTop=9999;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:systemPrompt,
+        messages:[{role:'user',content:`${context}\n\nUser question: ${q}`}]
+      })
+    });
+    const data=await res.json();
+    const text=data.content?.map(c=>c.text||'').join('')||'No response from AI.';
+    loadDiv.remove();
+    addChatMsg('ai',text);
+    chatHistory.push({role:'user',content:q});
+    chatHistory.push({role:'assistant',content:text});
+    if(chatHistory.length>20) chatHistory=chatHistory.slice(-20);
+  } catch(e){
+    loadDiv.remove();
+    addChatMsg('ai','⚠ AI unavailable: '+e.message);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  INTEL TAB
+// ══════════════════════════════════════════════════════════════════════════════
+function updateIntel(){
+  const sigEl=document.getElementById('sigIntel');
+  if(rounds.length<10){
+    sigEl.innerHTML='<div style="color:var(--txt3);font-size:11px;font-family:var(--mono);">Need 10+ rounds.</div>';
+  } else {
+    const ent=calcEntropy();
+    const zs=calcZScore();
+    const avgs=getCycleAverages();
+    const rsi=calcRSI(avgs);
+    const l4=layer4_streakBreak();
+    const bigC=rounds.filter(r=>r.type==='B').length;
+    const smlC=rounds.length-bigC;
+    const rows=[
+      ['Entropy',ent?`${(ent.normalised*100).toFixed(0)}% (${ent.normalised>0.85?'HIGH NOISE':ent.normalised<0.55?'STRUCTURED':'MODERATE'})`:'—',ent&&ent.normalised>0.85?'var(--sml)':ent&&ent.normalised<0.55?'var(--big)':'var(--gold)'],
+      ['Big/Small Ratio',`${bigC}B / ${smlC}S (${(bigC/rounds.length*100).toFixed(0)}%B)`,Math.abs(bigC-smlC)/rounds.length>0.1?'var(--gold)':'var(--txt)'],
+      ['Z-Score Drift',zs?`${zs.z.toFixed(2)} → ${zs.trigger?'REVERSION SIGNAL':'stable'}`:'insufficient','var(--wave)'],
+      ['RSI (wave)',rsi!==null?`${rsi.toFixed(0)} ${rsi<30?'OVERSOLD':rsi>70?'OVERBOUGHT':'NEUTRAL'}`:'insufficient',rsi!==null?(rsi<30?'var(--big)':rsi>70?'var(--sml)':'var(--txt)'):'var(--txt3)'],
+      ['Current Streak',l4?`${l4.streak}× current type`:'—','var(--txt)'],
+      ['Wave Cycles',`${avgs.length} completed (${rounds.length} rounds)`,'var(--txt2)'],
+    ];
+    sigEl.innerHTML=rows.map(([l,v,c])=>`
+      <div class="sig-row">
+        <span class="sig-lbl">${l}</span>
+        <span class="sig-val" style="color:${c}">${v}</span>
+      </div>`).join('');
+  }
+
+  const accEl=document.getElementById('layerAccPanel');
+  const hasAcc=layerAccHistory.some(h=>h.length>=3);
+  if(!hasAcc){
+    accEl.innerHTML='<div style="color:var(--txt3);font-size:11px;font-family:var(--mono);">Need 5+ rounds with predictions.</div>';
+  } else {
+    accEl.innerHTML=layerAccHistory.map((hist,i)=>{
+      const recent=hist.slice(-20);
+      if(recent.length<2) return `<div class="sig-row"><span class="sig-lbl">${LAYER_META[i].name}</span><span class="sig-val" style="color:var(--txt3)">—</span></div>`;
+      const acc=recent.filter(h=>h.vote===h.actual).length/recent.length;
+      const color=acc>=0.55?'var(--big)':acc>=0.45?'var(--gold)':'var(--sml)';
+      return `<div class="sig-row">
+        <span class="sig-lbl">${LAYER_META[i].id} ${LAYER_META[i].name}</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:60px;height:5px;background:var(--s3);border-radius:3px;overflow:hidden;">
+            <div style="height:100%;width:${acc*100}%;background:${color};border-radius:3px;"></div>
+          </div>
+          <span class="sig-val" style="color:${color}">${(acc*100).toFixed(0)}%</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  const distEl=document.getElementById('distPanel');
+  if(rounds.length<5){
+    distEl.innerHTML='<div style="color:var(--txt3);font-size:11px;font-family:var(--mono);">Need 5+ rounds.</div>';
+  } else {
+    const numCounts=Array(10).fill(0);
+    rounds.forEach(r=>numCounts[r.number]++);
+    distEl.innerHTML=numCounts.map((c,n)=>{
+      const pct=rounds.length>0?c/rounds.length:0;
+      const isBig=n>=5;
+      const color=isBig?'var(--big)':'var(--sml)';
+      const expected=rounds.length/10;
+      const dev=c-expected;
+      return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">
+        <span style="font-family:var(--mono);font-size:12px;font-weight:800;color:${color};width:20px;">${n}</span>
+        <div style="flex:1;height:8px;background:var(--s3);border-radius:4px;overflow:hidden;">
+          <div style="height:100%;width:${Math.min(pct*500,100)}%;background:${color};border-radius:4px;opacity:0.8;"></div>
+        </div>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--txt2);width:32px;text-align:right;">${c}×</span>
+        <span style="font-family:var(--mono);font-size:9px;color:${dev>0?'var(--big)':'var(--sml)'};width:28px;">${dev>0?'+':''}${dev.toFixed(1)}</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  HISTORY
+// ══════════════════════════════════════════════════════════════════════════════
+function renderHistory(){
+  const el=document.getElementById('historyList');
+  if(!rounds.length){el.innerHTML='<div style="padding:16px;text-align:center;color:var(--txt3);font-family:var(--mono);font-size:11px;">No rounds yet.</div>';return;}
+  el.innerHTML=rounds.map((r,i)=>{
+    const predMatch=r.prediction&&r.prediction===r.type;
+    const predWrong=r.prediction&&r.prediction!==r.type;
+    return `<div class="hist-row">
+      <div class="hist-num ${r.type.toLowerCase()}">${r.number}</div>
+      <span style="color:var(--txt2);flex:1;">${r.type==='B'?'BIG':'SMALL'} · ${r.color}</span>
+      ${r.prediction?`<span class="hist-pred ${predMatch?'correct':'wrong'}">${r.prediction==='B'?'→BIG':'→SML'} ${predMatch?'✓':'✗'}</span>`
+        :r.predSkip?`<span class="hist-pred none">SKIP</span>`:`<span class="hist-pred none">—</span>`}
+      <span style="color:var(--txt3);font-size:9px;margin-left:4px;">#${rounds.length-i}</span>
+    </div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
